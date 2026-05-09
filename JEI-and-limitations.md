@@ -1,32 +1,35 @@
 # JEI & limitations
 
-## With JEI installed
+## What JEI does when it is installed
 
-Chapters can sync stages to the client so **JEI** reflects **what this player may use now**:
+Chapters pushes your chapter state to your client so **JEI listings match “what this player may use now”**:
 
-- ingredients / outputs for locked content hide when applicable;
-- recipes whose holder **id** is locked are hidden **where JEI lists them** for that viewer;
-- when you regain stages, reconcile via the JEI APIs Chapters plugs into (`includeHidden()` on lookups when relevant).
+- Ingredients and outputs tied to locked content are hidden where appropriate.
+- Any recipe whose **id** you locked is hidden in JEI for that player as well.
+- When you unlock a stage, listings catch up automatically.
 
-Without JEI, you lose that UX layer — server guards (blocking, pickups, …) apply wherever mixins/commands are wired.
+If JEI is not installed, progression still works server-side — you just don’t get the filtered recipe viewer.
 
-## Vanilla grid vs other crafting
+---
 
-Today’s crafting mixin targets **`CraftingMenu`** (player 2×2 + crafting table). That implies:
+## Vanilla crafting grid vs other machines
 
-| Context | Typical locked-recipe behaviour |
+Chapters stops **blocked recipe ids on the vanilla 2×2 / 3×3 crafting grid** (`CraftingMenu`): if a recipe row is gated and the player lacks the stage, the result shouldn’t craft there.
+
+Other stations (**smithing, mod machines**, etc.) **are not guarded the same way** today. Someone might craft an item elsewhere even if **JEI** hides the vanilla recipe entry. Combine with extra **item** / **fluid** locks or quest-gated workshop access if you need a hard barrier.
+
+---
+
+## Mekanism + JEI
+
+With **JEI**, **Chapters**, and **Mekanism** together, Mekanism chemical-heavy recipes are wired into hiding logic so JEI doesn’t spotlight locked chemistry prematurely.
+
+---
+
+## Useful commands while tuning
+
+| Command | Purpose |
 | --- | --- |
-| Inventory grid / crafting table | Result / crafting blocked server-side until a stage unlocks applies (for **`recipes:`** entries plus item/recipe rules). |
-| Smithing forge / machines / mod stations | Not covered **the same way** by the mixin — production may bypass the grid guard; **JEI may still hide** the recipe on the client anyway. |
-
-For modpack authors: tighten with fluid/item rules elsewhere, or gate access to workstations until players earn the chapter.
-
-## Mekanism chemistry
-
-When **JEI**, **Chapters**, and **Mekanism** coexist, Mekanism chemical-focused recipe flows use an appropriate focal type when needed (see changelog / README for **`TYPE_CHEMICAL`**).
-
-## Quick sanity commands
-
-- `/chapters list <player>` — current stages on the player.
-- `/chapters reload` — reload Chapters after datapack/script changes affecting stages.
-- `/reload` — broader vanilla datapack reload (operator).
+| `/chapters list <player>` | See stages on a player |
+| `/chapters reload` | Refresh Chapters’ internal caches after datapack / script tweaks |
+| `/reload` | Full datapack reload (vanilla/op) |

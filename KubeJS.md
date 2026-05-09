@@ -1,19 +1,19 @@
 # KubeJS
 
-Chapters registers a KubeJS plugin — no separate config file; bindings are available when **KubeJS** and **Chapters** load together.
+Install **KubeJS** alongside **Chapters**. There is no separate Chapters config file — the script API is registered when both mods load.
 
 ## `ChaptersEvents.defineStage(stageId, entries)`
 
-- **`stageId`** — namespace string (`"mypack:tier2"`).
-- **`entries`** — JavaScript string array using the same rules as datapack lists, but with **explicit prefixes** to avoid ambiguity:
-  - item: `"minecraft:diamond"` or `"#minecraft:swords"` or `"@create"`
+- **`stageId`** — string like `"mypack:tier2"`.
+- **`entries`** — array of strings. Same ideas as datapack lists, but **prefixes** make each line unambiguous:
+  - item: `"minecraft:diamond"`, `"#minecraft:swords"`, `"@create"`
   - fluid: `"fluid:minecraft:lava"`
   - Mekanism chemical: `"chemical:mekanism:hydrogen"`
-  - recipe holder id: `"recipe:minecraft:diamond_pickaxe"`
+  - recipe: `"recipe:minecraft:diamond_pickaxe"`
 
-All **`defineStage` calls in the same server tick before tick end are batched: the stage index is rebuilt **once** per batch (performance).
+Many `defineStage` calls in the **same server tick** are batched internally so indexing stays fast after load.
 
-Typical usage:
+Example:
 
 ```js
 ServerEvents.loaded((event) => {
@@ -31,25 +31,27 @@ ServerEvents.loaded((event) => {
 
 ## `PlayerStages.of(player)`
 
-Server-side helpers (player reference shape depends on your KubeJS / event context):
+Typical methods you’ll wire to quests / commands / advancements:
 
-| Method | Behaviour |
+| Method | Use |
 | --- | --- |
-| `.has(stageId)` | boolean |
-| `.get()` | list of stage ids |
-| `.add(stageId)` | grants a stage |
-| `.remove(stageId)` | removes a stage |
+| `.has(stageId)` | boolean check |
+| `.get()` | all stage ids currently on the player |
+| `.add(stageId)` | grant |
+| `.remove(stageId)` | revoke |
 
-Minimal sketch (wire to your own pack events):
+Skeleton:
 
 ```js
 PlayerStages.of(player).add('mypack:tier1')
 
 if (PlayerStages.of(player).has('mypack:tier2')) {
-  // …
+  // ...
 }
 ```
 
-## Scripts in this repo
+`player` depends on whichever KubeJS event you handle.
 
-- [**examples/kubejs/server_scripts/main.js**](https://github.com/GabinFqt/chapters/blob/main/examples/kubejs/server_scripts/main.js) — sample test stages including one that targets **`@minecraft`** for experiments.
+## Starter script file
+
+[**examples/kubejs/server_scripts/main.js**](https://github.com/GabinFqt/chapters/blob/main/examples/kubejs/server_scripts/main.js) on GitHub mirrors the kind of setups in [[Examples]]. Copy those lines into **`kubejs/server_scripts/`** in your instance while you iterate.

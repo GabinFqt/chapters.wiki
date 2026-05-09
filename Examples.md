@@ -1,12 +1,12 @@
 # Examples
 
-All snippets assume **NeoForge 1.21.1** + **Chapters**. Change namespaces (`mypack`, `tutorial`, etc.) as needed. After adding datapack definitions, `/reload`. To grant stages: `/chapters add <player> namespace:stage`.
+For **NeoForge 1.21.1** + **Chapters**. Pick namespaces to match **your** pack (`mypack`, etc.). **`/reload`** after datapack changes; grant stages with **`/chapters add <player> namespace:stage`**.
 
-The **`examples/datapack/tutorial`** pack mirrors several patterns as real files: [on GitHub](https://github.com/GabinFqt/chapters/tree/main/examples/datapack/tutorial).
+[**Tutorial datapack (real files)**](https://github.com/GabinFqt/chapters/tree/main/examples/datapack/tutorial) — same filenames as snippets below where noted.
 
 ---
 
-## 1 — Tutorial: Netherite gated
+## 1 — One item behind a stage
 
 **Datapack** — `data/tutorial/chapters/stages/intro_nether.json`:
 
@@ -16,10 +16,9 @@ The **`examples/datapack/tutorial`** pack mirrors several patterns as real files
 }
 ```
 
-Then: `/chapters check Steve tutorial:intro_nether` → `false`.  
-After `/chapters add Steve tutorial:intro_nether`: ingot behaves normally again (no longer stripped from inventory).
+`/chapters check Steve tutorial:intro_nether` → `false`. After `/chapters add Steve tutorial:intro_nether` the ingot works normally again.
 
-**KubeJS** (same locking rules; stage id optional):
+**KubeJS:**
 
 ```js
 ServerEvents.loaded(() => {
@@ -29,11 +28,9 @@ ServerEvents.loaded(() => {
 
 ---
 
-## 2 — Three tiers you can combine
+## 2 — Three tiers (combine multiple stages)
 
-Grant multiple stages: `/chapters add Steve tutorial:tier_early`, then `tutorial:tier_mid`, etc.
-
-**Datapack** — three files:
+**Datapack** — three separate files:
 
 `data/tutorial/chapters/stages/tier_early.json`
 
@@ -53,9 +50,9 @@ Grant multiple stages: `/chapters add Steve tutorial:tier_early`, then `tutorial
 { "items": ["minecraft:golden_apple"] }
 ```
 
-(A player **without any** of these stages cannot retain any of those items; with **only** `tier_early`, diamond is okay but emerald / golden apple stay locked.)
+With **none** of `tutorial:tier_early` / `tier_mid` / `tier_late`, the player cannot keep any of those items. With **only** `tier_early`, diamond is allowed; emerald and golden apple stay locked until their stages too.
 
-**KubeJS**:
+**KubeJS:**
 
 ```js
 ServerEvents.loaded(() => {
@@ -67,14 +64,14 @@ ServerEvents.loaded(() => {
 
 ---
 
-## 3 — Item tag vs entire mod (`@`)
+## 3 — Tag vs entire mod
 
-| Goal | Datapack `items` snippet |
+| Goal | In `items` |
 | --- | --- |
-| All `#minecraft:swords` | `"#minecraft:swords"` |
-| Everything `@create` exports (items + fluids/chemicals implications per `@` rules) | `"@create"` |
+| All vanilla swords tag | `"#minecraft:swords"` |
+| Broad lock for **Create** (items + related fluid/chem rules for `@` — see [[Stages-datapack]]) | `"@create"` |
 
-Illustrative **datapack**:
+**Datapack:**
 
 ```json
 {
@@ -82,19 +79,19 @@ Illustrative **datapack**:
 }
 ```
 
-**KubeJS**:
+**KubeJS:**
 
 ```js
 ChaptersEvents.defineStage('mypack:gated', ['#minecraft:swords', '@create'])
 ```
 
-*(Restrict fluids/chemicals only with JSON `fluid_namespaces` / `chemical_namespaces` as documented in the main README.)*
+Tighter fluid-only or chemical-only extras: use `fluid_namespaces` / `chemical_namespaces` in JSON as in [[Stages-datapack]].
 
 ---
 
-## 4 — Fluids (water & lava)
+## 4 — Water and lava
 
-**Datapack** — `data/tutorial/chapters/stages/fluides_base.json` (`tutorial:fluides_base`):
+**Datapack** — `data/tutorial/chapters/stages/fluides_base.json` → stage **`tutorial:fluides_base`**
 
 ```json
 {
@@ -105,7 +102,7 @@ ChaptersEvents.defineStage('mypack:gated', ['#minecraft:swords', '@create'])
 }
 ```
 
-**KubeJS**:
+**KubeJS:**
 
 ```js
 ChaptersEvents.defineStage('tutorial:fluides_base', [
@@ -116,11 +113,11 @@ ChaptersEvents.defineStage('tutorial:fluides_base', [
 
 ---
 
-## 5 — Lock a recipe by id
+## 5 — Lock one recipe
 
-Blocks vanilla crafting-grid behaviour for that recipe when locked (see [[JEI-and-limitations]]).
+Vanilla grid behaviour + JEI: see [[JEI-and-limitations]].
 
-**Datapack**:
+**Datapack:**
 
 ```json
 {
@@ -128,7 +125,7 @@ Blocks vanilla crafting-grid behaviour for that recipe when locked (see [[JEI-an
 }
 ```
 
-**KubeJS**:
+**KubeJS:**
 
 ```js
 ChaptersEvents.defineStage('tutorial:recipe_pickaxe', [
@@ -138,11 +135,11 @@ ChaptersEvents.defineStage('tutorial:recipe_pickaxe', [
 
 ---
 
-## 6 — Mekanism (hydrogen) — optional
+## 6 — Mekanism hydrogen (optional)
 
-Without Mekanism, entries parse but chemicals are **not indexed**.
+No Mekanism → lines are accepted but **no chemicals** are indexed.
 
-**Datapack**:
+**Datapack:**
 
 ```json
 {
@@ -150,16 +147,16 @@ Without Mekanism, entries parse but chemicals are **not indexed**.
 }
 ```
 
-**KubeJS**:
+**KubeJS:**
 
 ```js
 ChaptersEvents.defineStage('tutorial:mek_h2', ['chemical:mekanism:hydrogen'])
 ```
 
-*(External tube/pipe automation does **not** follow the same player-scoped guards — see main README regarding `AutomationType`.)*
+Fully automated Mekanism pipe transfers can behave differently from transfers you do manually in GUIs — factor that into hardcore packs.
 
 ---
 
-## Sandbox
+## Try it locally
 
-For heavier tests, copy [**examples/kubejs/server_scripts/main.js**](https://github.com/GabinFqt/chapters/blob/main/examples/kubejs/server_scripts/main.js) into your world/instance `kubejs/` — several preset stages live there — and see [**examples/README**](https://github.com/GabinFqt/chapters/tree/main/examples).
+Paste [**examples/kubejs/server_scripts/main.js**](https://github.com/GabinFqt/chapters/blob/main/examples/kubejs/server_scripts/main.js) into **`kubejs/server_scripts/`** for a louder default sandbox ([**examples readme**](https://github.com/GabinFqt/chapters/tree/main/examples)).

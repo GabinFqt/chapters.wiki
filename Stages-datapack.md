@@ -1,43 +1,50 @@
 # Datapack stages
 
-## Location
+## Folder layout
 
-Put JSON files here:
+Inside your datapack ZIP or folder:
 
 ```
 data/<namespace>/chapters/stages/<stage_name>.json
 ```
 
-The stage’s full resource location is `<namespace>:<stage_name>` (filename without `.json`).  
-Example: `data/tutorial/chapters/stages/intro_nether.json` → **`tutorial:intro_nether`**.
+The in-game stage id becomes **`<namespace>:<stage_name>`** (same as the JSON filename without `.json`).
 
-## JSON schema
+**Example:** `data/mypack/chapters/stages/iron_age.json` → stage **`mypack:iron_age`**.
 
-Optional keys may be omitted as needed.
+Activate the datapack on your world (**Create / Edit → Data packs**), then **`/reload`**.
 
-| Key | Purpose |
+---
+
+## Keys in each JSON file
+
+Anything you don’t need can be omitted.
+
+| Key | What it gates |
 | --- | --- |
-| `items` | Locked items: plain id, **`#`** item tag, **`@`** modid (whole namespace for items **and** fluids + Mekanism chemicals under that `@` prefix unless refined with other keys — see main mod README). |
-| `fluids` | Fluids: id, **`#`** fluid tag, **`@`** whole mod (fluids only in this list). |
-| `chemicals` | Mekanism chemicals: id, **`#`** tag, **`@`** mod. Unused if Mekanism is absent (accepted without failing load). |
-| `recipes` | Recipe **holder** ids (`minecraft:diamond_pickaxe`). No `#` / `@`. |
-| `namespaces` | Extra mod ids: like batch `**@**` for items + fluids + chemicals together. |
-| `fluid_namespaces` | Additional namespaces (**fluids only**). |
-| `chemical_namespaces` | Additional namespaces (**chemicals only**). |
+| `items` | Item ids (`minecraft:diamond`), item tags (**`#`**`minecraft:swords`), or an entire mod’s items (**`@`**`modid`). For **`@`** mod prefixes, fluids and Mekanism chemicals from that mod are also gated unless you only add extras via `fluid_namespaces` / `chemical_namespaces`. |
+| `fluids` | Fluid ids, **`#`** fluid tags, or **`@`** every fluid from a mod |
+| `chemicals` | Mekanism-only: chemical ids/tags/**`@`**mods. Harmless JSON if Mekanism is not installed. |
+| `recipes` | Recipe **registry ids**: `minecraft:diamond_pickaxe` (no **`#`** / **`@`**). Locks that recipe **on the vanilla crafting grid** when the player lacks a matching stage plus other rules — see [[JEI-and-limitations]]. |
+| `namespaces` | List of mod ids; same broad effect as adding **`@`** for items **and** fluids **and** chemicals for each |
+| `fluid_namespaces` | Extra mod ids that only add fluid locks |
+| `chemical_namespaces` | Extra mod ids that only add chemical locks |
 
-## Prefixes (reference)
+## Prefix quick reference
 
-| Form | Meaning |
+| You write | Meaning |
 | --- | --- |
-| `minecraft:iron_ingot` | Single id |
-| `#minecraft:swords` | Everything in that tag (items / fluids / chemicals depending which list holds it) |
-| `@create` | Whole mod (see combined rules with `fluid_namespaces` / `chemical_namespaces`) |
+| `minecraft:iron_ingot` | One specific id |
+| `#minecraft:swords` | Everything in that tag (context: item / fluid / chemical list) |
+| `@create` | Everything from that mod in that list’s category (and combined rules above for `items`) |
 
-## Multiple definitions rule
+## When the same item appears in more than one file
 
-If the same item (or fluid, etc.) appears across several JSON files or scripts, the player needs **at least one matching stage from every definition that mentions that resource** (logical conjunction described in the README). Lets you stack datapacks or KubeJS without one pack overwriting another’s semantics.
+If **different** stage JSON files (or KubeJS `defineStage` calls) all mention the same item, fluid, or recipe, the player must satisfy **every** such definition: they need at least one allowed stage **from each** file that lists that thing. That way two packs can both add rules without silently undoing each other.
 
-## Full example
+---
+
+## Full example (one stage)
 
 ```json
 {
@@ -60,6 +67,8 @@ If the same item (or fluid, etc.) appears across several JSON files or scripts, 
 }
 ```
 
-## Tutorial datapack in the repo
+## Template datapack to copy
 
-Ready-to-copy pack: [**examples/datapack/tutorial**](https://github.com/GabinFqt/chapters/tree/main/examples/datapack/tutorial) (`pack.mcmeta` + `data/tutorial/chapters/stages/`).
+A working **`pack.mcmeta`** plus several example stages lives here (copy the whole `tutorial` folder into `saves/<your world>/datapacks/`):
+
+**[examples/datapack/tutorial on GitHub](https://github.com/GabinFqt/chapters/tree/main/examples/datapack/tutorial)**

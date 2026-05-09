@@ -1,29 +1,27 @@
 # Troubleshooting
 
-## Nothing locks
+## Locks never apply
 
-- Confirm **`chapters-<version>.jar`** is in **mods** on both client + dedicated server (or singleplayer instance).
-- Ensure the datapack is **enabled** on the world (**Datapacks** screen) and **`/reload`** succeeded (operator).
-- Stage JSON must live under **`data/<ns>/chapters/stages/*.json`** (note the **`stages`** folder name).
+- **Chapters** jar is in **`mods`** (client **and** server if multiplayer).
+- Your datapack is **enabled for the world** and **`/reload`** completed without errors (*operator* permission).
+- JSON sits under **`data/<namespace>/chapters/stages/*.json`** (folder name **`stages`**, plural).
 
-## Worked after `/reload`, then stopped
+## Worked once, stopped after edits
 
-- **KubeJS** edits often need a **server restart** / world reopen per your KubeJS workflow; `ChaptersEvents.defineStage` in `ServerEvents.loaded` doesn’t rerun on every vanilla `/reload` like datapacks can.
-- After big swings: **`/chapters reload`**, verify with **`/chapters check <player> ns:stage`**.
+**KubeJS** usually needs whatever restart flow you normally use **`ServerEvents.loaded`** doesn’t rerun on every datapack **`/reload`**.
 
-## Player has the stage yet items still purge
+Run **`/chapters reload`** after big datapack swaps, then **`/chapters check`** your test player again.
 
-Intersecting-definition rule: stacked JSON / scripts can require **multiple stages**. See «Multiple definitions rule» under [[Stages-datapack]]. Use **`/chapters list <player>`** alongside every JSON / `defineStage` call touching that item/fluid/recipe.
+## “They have the stage” but loot still disappears
 
-## Mekanism chemicals do nothing
+Sounds like **multiple stages for one item** rule: overlapping JSON files each reference the same asset. Use **`/chapters list`** and reconcile every datapack/`defineStage` that touches that asset — explained under **“When the same item appears in more than one file”** in [[Stages-datapack]].
 
-- Mod missing → chemistry index empty (no fatal error).
-- Automated transfers without scoped player contexts differ from GUI moves (external pipes/tubes — read main README).
+## Mekanism chemicals unaffected
 
-## JEI looks wrong / stale
+Mod missing → harmless JSON, zero chemicals indexed.
 
-Reconnect; match **client + server jar** versions for Chapters; toggling **`/chapters add/remove`** triggers another client reconcile so JEI can refresh overlays.
+GUI transfers vs unattended automation can differ — don’t rely on pipes alone mirroring survival clicking.
 
-## Deep reference
+## Odd JEI
 
-Technical tables + mixin nuance live in the repo **[README.md](https://github.com/GabinFqt/chapters/blob/main/README.md)** (English).
+Reconnect; keep **matching Chapters jars** client/server; flip **`/chapters add/remove`** once to poke a fresh sync after big script edits.
